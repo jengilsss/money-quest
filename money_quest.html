@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Money Quest – игровое поле для печати</title>
+    <style>
+        /* Общие стили для печати */
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                background: white;
+            }
+            .board {
+                page-break-after: avoid;
+                page-break-inside: avoid;
+                margin: 0 auto;
+                box-shadow: none;
+            }
+            .cell {
+                border: 2px solid black;
+                break-inside: avoid;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .board {
+            background-color: #fff8e7;
+            border: 4px solid #333;
+            border-radius: 20px;
+            padding: 20px;
+            display: inline-block;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Сетка 10x4, змейка */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            background-color: #ddd;
+            border: 2px solid #333;
+        }
+
+        /* Каждая клетка */
+        .cell {
+            background-color: #fff;
+            border: 1px solid #222;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 8px 4px;
+            transition: 0.1s;
+            box-sizing: border-box;
+        }
+
+        /* Номера клеток */
+        .cell-number {
+            font-size: 11px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 20px;
+            padding: 2px 6px;
+            margin-bottom: 6px;
+            font-weight: normal;
+        }
+
+        .cell-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin: 4px 0;
+        }
+
+        .cell-desc {
+            font-size: 10px;
+            font-weight: normal;
+            line-height: 1.3;
+        }
+
+        /* Цветовые категории */
+        .situation { background-color: #d4edda; }  /* зелёный - ситуация */
+        .bonus { background-color: #fff3cd; }      /* жёлтый - бонус */
+        .penalty { background-color: #f8d7da; }    /* красный - штраф */
+        .risk { background-color: #e2d5f5; }       /* фиолетовый - риск */
+        .advice { background-color: #cce5ff; }     /* синий - совет */
+
+        /* Заголовок поля */
+        .title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: gold;
+            display: inline-block;
+            padding: 5px 25px;
+            border-radius: 40px;
+            letter-spacing: 2px;
+            color: #1e3c72;
+        }
+
+        /* Легенда */
+        .legend {
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            background: #ececec;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+        }
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend .color-box {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            border: 1px solid black;
+        }
+
+        /* Кнопка печати */
+        .print-btn {
+            background: #2c3e66;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .print-btn:hover {
+            background: #1a2a48;
+        }
+
+        @media (max-width: 800px) {
+            .cell {
+                min-height: 70px;
+                font-size: 8px;
+                padding: 4px 2px;
+            }
+            .cell-title { font-size: 9px; }
+            .cell-desc { font-size: 7px; }
+            .cell-number { font-size: 7px; }
+        }
+    </style>
+</head>
+<body>
+<button class="print-btn no-print" onclick="window.print();">🖨️ Распечатать игровое поле</button>
+<div class="board">
+    <div style="text-align: center;">
+        <div class="title">💰 MONEY QUEST 🎲</div>
+        <p style="margin-top: -5px; font-size: 14px;"><strong>Старт → Двигайтесь по змейке (слева направо, затем справа налево) → Финиш = новый круг</strong></p>
+    </div>
+
+    <div class="grid">
+        <!-- 
+            Сетка 10x4, расположение "змейкой":
+            Строка 1: клетки 1..10  (слева направо)
+            Строка 2: клетки 11..20 (справа налево)
+            Строка 3: клетки 21..30 (слева направо)
+            Строка 4: клетки 31..40 (справа налево)
+            После 40 -> переход на старт (клетка 1)
+        -->
+        <!-- СТРОКА 1 (клетки 1-10) слева направо -->
+        <div class="cell situation"><div class="cell-number">1</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell bonus"><div class="cell-number">2</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+500 ФБ</div></div>
+        <div class="cell situation"><div class="cell-number">3</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell risk"><div class="cell-number">4</div><div class="cell-title">🎲 РИСК</div><div class="cell-desc">Брось кубик: чёт → удача, нечёт → неудача</div></div>
+        <div class="cell situation"><div class="cell-number">5</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell penalty"><div class="cell-number">6</div><div class="cell-title">⚠️ ШТРАФ</div><div class="cell-desc">–300 ФБ, –1 ФУ</div></div>
+        <div class="cell advice"><div class="cell-number">7</div><div class="cell-title">💡 СОВЕТ</div><div class="cell-desc">Жетон переброса кубика</div></div>
+        <div class="cell situation"><div class="cell-number">8</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell bonus"><div class="cell-number">9</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+2 ФУ</div></div>
+        <div class="cell situation"><div class="cell-number">10</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+
+        <!-- СТРОКА 2 (клетки 11-20) справа налево -->
+        <div class="cell penalty"><div class="cell-number">20</div><div class="cell-title">⚠️ ШТРАФ</div><div class="cell-desc">–500 ФБ</div></div>
+        <div class="cell situation"><div class="cell-number">19</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell bonus"><div class="cell-number">18</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+1000 ФБ</div></div>
+        <div class="cell risk"><div class="cell-number">17</div><div class="cell-title">🎲 РИСК</div><div class="cell-desc">Брось кубик: чёт/нечёт</div></div>
+        <div class="cell situation"><div class="cell-number">16</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell advice"><div class="cell-number">15</div><div class="cell-title">💡 СОВЕТ</div><div class="cell-desc">+1 к броску кубика (один раз)</div></div>
+        <div class="cell situation"><div class="cell-number">14</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell penalty"><div class="cell-number">13</div><div class="cell-title">⚠️ ШТРАФ</div><div class="cell-desc">–2 ФУ</div></div>
+        <div class="cell situation"><div class="cell-number">12</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell bonus"><div class="cell-number">11</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+3 ФУ</div></div>
+
+        <!-- СТРОКА 3 (клетки 21-30) слева направо -->
+        <div class="cell situation"><div class="cell-number">21</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell risk"><div class="cell-number">22</div><div class="cell-title">🎲 РИСК</div><div class="cell-desc">Доп. ход или пропуск хода (бросок)</div></div>
+        <div class="cell situation"><div class="cell-number">23</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell advice"><div class="cell-number">24</div><div class="cell-title">💡 СОВЕТ</div><div class="cell-desc">Скидка 10% на следующий расход</div></div>
+        <div class="cell penalty"><div class="cell-number">25</div><div class="cell-title">⚠️ ШТРАФ</div><div class="cell-desc">–700 ФБ</div></div>
+        <div class="cell situation"><div class="cell-number">26</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell bonus"><div class="cell-number">27</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+1500 ФБ</div></div>
+        <div class="cell situation"><div class="cell-number">28</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell penalty"><div class="cell-number">29</div><div class="cell-title">⚠️ ШТРАФ</div><div class="cell-desc">–1 ФУ, –200 ФБ</div></div>
+        <div class="cell situation"><div class="cell-number">30</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+
+        <!-- СТРОКА 4 (клетки 31-40) справа налево -->
+        <div class="cell bonus"><div class="cell-number">40</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+1 ФУ</div></div>
+        <div class="cell situation"><div class="cell-number">39</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell penalty"><div class="cell-number">38</div><div class="cell-title">⚠️ ШТРАФ</div><div class="cell-desc">–1000 ФБ</div></div>
+        <div class="cell risk"><div class="cell-number">37</div><div class="cell-title">🎲 РИСК</div><div class="cell-desc">Перебросить кубик</div></div>
+        <div class="cell situation"><div class="cell-number">36</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell bonus"><div class="cell-number">35</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+2 ФУ</div></div>
+        <div class="cell situation"><div class="cell-number">34</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell advice"><div class="cell-number">33</div><div class="cell-title">💡 СОВЕТ</div><div class="cell-desc">Защита от штрафа (1 раз)</div></div>
+        <div class="cell situation"><div class="cell-number">32</div><div class="cell-title">📖 СИТУАЦИЯ</div><div class="cell-desc">Тяни карточку</div></div>
+        <div class="cell bonus"><div class="cell-number">31</div><div class="cell-title">🎁 БОНУС</div><div class="cell-desc">+500 ФБ</div></div>
+    </div>
+
+    <!-- Дополнительные пояснения -->
+    <div style="margin-top: 25px; text-align: center; font-size: 14px; background: #f9f2e0; padding: 10px; border-radius: 20px;">
+        <p><strong>🏁 Старт</strong> — перед клеткой №1. После клетки №40 — переход на старт (новый круг).<br>
+        🎲 <strong>Правила:</strong> каждый ход бросайте кубик, двигайтесь по змейке. Выполняйте действие клетки.<br>
+        📋 <strong>Карточки ситуаций</strong> — отдельная колода (распечатайте из правил).<br>
+        🧠 <strong>Цель игры:</strong> набрать 100 баллов финансовой устойчивости (ФУ) или больше всех за 12 раундов.
+        </p>
+    </div>
+
+    <div class="legend no-print">
+        <span><div class="color-box" style="background:#d4edda;"></div> 🟩 Ситуация (тяни карту)</span>
+        <span><div class="color-box" style="background:#fff3cd;"></div> 🟨 Бонус (+ФБ или +ФУ)</span>
+        <span><div class="color-box" style="background:#f8d7da;"></div> 🟥 Штраф (потеря)</span>
+        <span><div class="color-box" style="background:#e2d5f5;"></div> 🟪 Риск (бросок кубика)</span>
+        <span><div class="color-box" style="background:#cce5ff;"></div> 🟦 Совет (особое преимущество)</span>
+    </div>
+</div>
+<p class="no-print" style="margin-top: 20px; font-size: 12px; text-align: center;">🔹 Распечатайте на 4 листах А4 и склейте или закажите печать на одном листе А1. 🔹</p>
+</body>
+</html>
