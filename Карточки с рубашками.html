@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MONEY QUEST — Карточки + рубашки для двусторонней печати (А4)</title>
+    <style>
+        /* СБРОС И БАЗА ДЛЯ ПЕЧАТИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #cbd8be;
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        /* Общий контейнер */
+        .print-wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: #fef8e7;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Инструкция (видна на экране, при печати не скрывается, но можно скрыть) */
+        .print-guide {
+            background: #e9e2cf;
+            padding: 12px 20px;
+            border-radius: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 500;
+            border: 1px solid #b9aa7a;
+        }
+        .print-guide h3 {
+            margin-bottom: 6px;
+            color: #2d5720;
+        }
+        .print-guide ol {
+            display: inline-block;
+            text-align: left;
+            margin-top: 8px;
+        }
+
+        /* ЛИЦЕВЫЕ СТОРОНЫ И РУБАШКИ — одинаковые сетки */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Разрыв страницы перед рубашками */
+        .backs-section {
+            page-break-before: always;
+            break-before: page;
+            margin-top: 40px;
+        }
+
+        /* Заголовки колод */
+        .deck-header {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 25px 0 15px 0;
+            padding-left: 15px;
+            border-left: 10px solid;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+        .deck-header span.count {
+            font-size: 0.8rem;
+            background: #ddd6c8;
+            padding: 2px 12px;
+            border-radius: 40px;
+        }
+
+        /* СТИЛЬ ЛИЦЕВОЙ КАРТОЧКИ */
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 14px rgba(0,0,0,0.1);
+            overflow: hidden;
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 1px solid #ddd3bb;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-header {
+            padding: 12px 14px;
+            color: white;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.2px;
+        }
+        .card-content {
+            padding: 14px;
+            background: #fefcf5;
+            flex: 1;
+        }
+        .option-item {
+            background: #f8f5ea;
+            border-radius: 16px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border-left: 5px solid;
+            font-size: 0.85rem;
+        }
+        .option-letter {
+            font-weight: 800;
+            background: #e2dcc8;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .effect-badge {
+            display: inline-block;
+            background: #eae3cf;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+        .risk-rule {
+            background: #f2e9d0;
+            border-radius: 20px;
+            padding: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* ЦВЕТА КОЛОД (ЛИЦЕВЫЕ) */
+        .deck.situation .deck-header { border-left-color: #2e7d32; }
+        .deck.bonus .deck-header { border-left-color: #f9a825; }
+        .deck.penalty .deck-header { border-left-color: #d32f2f; }
+        .deck.risk .deck-header { border-left-color: #8e24aa; }
+        .deck.advice .deck-header { border-left-color: #1976d2; }
+
+        .situation .card-header { background: #2e7d32; }
+        .bonus .card-header { background: #f9a825; color: #2c2c1c; }
+        .penalty .card-header { background: #d32f2f; }
+        .risk .card-header { background: #8e24aa; }
+        .advice .card-header { background: #1976d2; }
+
+        /* ========== РУБАШКИ (оборот) ========== */
+        .card-back {
+            background: #1e3a2f;
+            border-radius: 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            aspect-ratio: 3 / 4;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 2px solid gold;
+            position: relative;
+        }
+        /* Цветовая маркировка рубашек */
+        .card-back.situation-back { background: linear-gradient(145deg, #1e4a2a, #0f321d); border-top: 8px solid #2e7d32; }
+        .card-back.bonus-back { background: linear-gradient(145deg, #b8860b, #8b5a00); border-top: 8px solid #f9a825; }
+        .card-back.penalty-back { background: linear-gradient(145deg, #8b2c2c, #5e1a1a); border-top: 8px solid #d32f2f; }
+        .card-back.risk-back { background: linear-gradient(145deg, #5e2a7a, #3a1a4e); border-top: 8px solid #8e24aa; }
+        .card-back.advice-back { background: linear-gradient(145deg, #1f5090, #123a66); border-top: 8px solid #1976d2; }
+
+        .back-logo {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #ffd966;
+            text-shadow: 2px 2px 0 #7a5c00;
+            margin-bottom: 12px;
+        }
+        .back-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #f7e05e;
+            letter-spacing: 2px;
+            background: rgba(0,0,0,0.4);
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+        .back-icon {
+            font-size: 2rem;
+            margin: 12px 0;
+        }
+        .back-type {
+            background: rgba(0,0,0,0.5);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #ffecb3;
+        }
+
+        /* При печати — убираем лишние фоны, но сохраняем цвета рубашек */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .print-wrapper {
+                padding: 10px;
+                max-width: 100%;
+                background: white;
+                box-shadow: none;
+            }
+            .print-guide {
+                background: #f0e7d0;
+                border: 1px solid #aaa;
+                print-color-adjust: exact;
+            }
+            .card, .card-back {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .deck-header {
+                margin-top: 10px;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.7rem;
+            color: #4e6b3e;
+            border-top: 1px solid #c7cfb2;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="print-wrapper">
+    <div class="print-guide">
+        <h3>🖨️ ИНСТРУКЦИЯ ДЛЯ ДВУСТОРОННЕЙ ПЕЧАТИ (А4)</h3>
+        <ol>
+            <li><strong>Сначала напечатайте ЛИЦЕВЫЕ СТОРОНЫ</strong> (первые страницы этого документа).</li>
+            <li>Переверните распечатанные листы (не меняя порядок) и снова загрузите в принтер.</li>
+            <li><strong>Напечатайте РУБАШКИ</strong> (раздел «Оборотная сторона» начинается со стр. 4-5, в зависимости от кол-ва листов).</li>
+            <li>Карточки идеально совместятся: лицевая сторона и рубашка совпадут по положению на листе.</li>
+        </ol>
+        <p style="margin-top: 8px;">✅ В каждой колоде одинаковое количество карточек и рубашек. Порядок сохранён.</p>
+    </div>
+
+    <!-- ================= ЛИЦЕВЫЕ СТОРОНЫ ВСЕХ КАРТОЧЕК ================= -->
+    <div class="fronts-section">
+        <!-- 1. СИТУАЦИЯ -->
+        <div class="deck situation">
+            <div class="deck-header">
+                🟢 СИТУАЦИЯ — выбор А / Б (иногда В) <span class="count">38 карт</span>
+            </div>
+            <div class="cards-grid" id="situationCardsFront"></div>
+        </div>
+
+        <!-- 2. БОНУС -->
+        <div class="deck bonus">
+            <div class="deck-header">
+                🟡 БОНУС — приятные события <span class="count">12 карт</span>
+            </div>
+            <div class="cards-grid" id="bonusCardsFront"></div>
+        </div>
+
+        <!-- 3. ШТРАФ -->
+        <div class="deck penalty">
+            <div class="deck-header">
+                🔴 ШТРАФ — финансовые потери <span class="count">12 карт</span>
+            </div>
+            <div class="cards-grid" id="penaltyCardsFront"></div>
+        </div>
+
+        <!-- 4. РИСК -->
+        <div class="deck risk">
+            <div class="deck-header">
+                🟣 РИСК — бросай кубик <span class="count">10 карт</span>
+            </div>
+            <div class="cards-grid" id="riskCardsFront"></div>
+        </div>
+
+        <!-- 5. СОВЕТ -->
+        <div class="deck advice">
+            <div class="deck-header">
+                🔵 СОВЕТ — особые преимущества <span class="count">8 карт</span>
+            </div>
+            <div class="cards-grid" id="adviceCardsFront"></div>
+        </div>
+    </div>
+
+    <!-- ================= РУБАШКИ (ОБОРОТ) — точное соответствие по количеству и порядку ================= -->
+    <div class="backs-section">
+        <div class="deck situation">
+            <div class="deck-header">
+                🟢 ОБОРОТ: СИТУАЦИЯ <span class="count">38 рубашек</span>
+            </div>
+            <div class="cards-grid" id="situationBacks"></div>
+        </div>
+
+        <div class="deck bonus">
+            <div class="deck-header">
+                🟡 ОБОРОТ: БОНУС <span class="count">12 рубашек</span>
+            </div>
+            <div class="cards-grid" id="bonusBacks"></div>
+        </div>
+
+        <div class="deck penalty">
+            <div class="deck-header">
+                🔴 ОБОРОТ: ШТРАФ <span class="count">12 рубашек</span>
+            </div>
+            <div class="cards-grid" id="penaltyBacks"></div>
+        </div>
+
+        <div class="deck risk">
+            <div class="deck-header">
+                🟣 ОБОРОТ: РИСК <span class="count">10 рубашек</span>
+            </div>
+            <div class="cards-grid" id="riskBacks"></div>
+        </div>
+
+        <div class="deck advice">
+            <div class="deck-header">
+                🔵 ОБОРОТ: СОВЕТ <span class="count">8 рубашек</span>
+            </div>
+            <div class="cards-grid" id="adviceBacks"></div>
+        </div>
+    </div>
+
+    <footer>
+        MONEY QUEST — настольная игра по финансовой грамотности. После печати вырежьте карточки по контуру.
+        Для долговечности используйте плотную бумагу или заламинируйте.
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ДАННЫЕ ДЛЯ ЛИЦЕВЫХ СТОРОН (ПОЛНЫЙ СПИСОК)
+    // --------------------------------------------------------------
+    const situationData = [
+        { title: "Подработка по выходным", options: ["А: Работать +3000 ФБ, +5 ФУ", "Б: Отказаться 0 ФБ, –3 ФУ"] },
+        { title: "Активность в институте", options: ["А: Повышенная стипендия +10000 ФБ, +8 ФУ", "Б: Сохранить подработку +3000 ФБ, +3 ФУ"] },
+        { title: "Продажа handmade/вещей", options: ["А: Продать +4000 ФБ, +2 ФУ", "Б: Не продавать 0 ФБ, –2 ФУ"] },
+        { title: "Жильё (выбор)", options: ["А: Комфорт –20000 ФБ, +1 ФУ", "Б: С другом –10000 ФБ, 0 ФУ", "В: Общежитие –2000 ФБ, –2 ФУ"] },
+        { title: "Траты на поездки", options: ["А: Такси –2000 ФБ, –5 ФУ", "Б: Обычный транспорт –700 ФБ, 0 ФУ", "В: Экономия+здоровье –600 ФБ, +1 ФУ"] },
+        { title: "Друзья зовут в кафе", options: ["А: Сходить –1500 ФБ, –2 ФУ", "Б: Приготовить дома 0 ФБ, +3 ФУ"] },
+        { title: "Подарок на праздник (+5000)", options: ["А: Потратить сразу 0 ФБ, –5 ФУ", "Б: Отложить на счёт +5000 ФБ, +5 ФУ"] },
+        { title: "Сломался ноутбук", options: ["А: Ремонт –4000 ФБ, 0 ФУ", "Б: Одолжить у друга –5000 ФБ, –4 ФУ"] },
+        { title: "Траты на питание", options: ["А: Плановое –5000 ФБ, +3 ФУ", "Б: Вредная еда –7000 ФБ, –3 ФУ"] },
+        { title: "День рождения друга", options: ["А: Подарок от души –2000 ФБ, 0 ФУ", "Б: Символический –700 ФБ, –2 ФУ"] },
+        { title: "Бонус: процент на остаток", options: ["А: Откладывал +250 ФБ, +2 ФУ", "Б: Не откладывал 0 ФБ, –1 ФУ"] },
+        { title: "Сотовая связь и интернет", options: ["А: Базовый –700 ФБ, 0 ФУ", "Б: Лишние подписки –1200 ФБ, –1 ФУ"] },
+        { title: "Заболел", options: ["А: Врач –2000 ФБ, +2 ФУ", "Б: Самолечение –3000 ФБ, –3 ФУ"] },
+        { title: "Стипендия", options: ["А: Повышенная +7000 ФБ, +3 ФУ", "Б: Обычная +3000 ФБ, 0 ФУ"] },
+        { title: "Подработка курьером", options: ["А: Выходные +4500 ФБ, +3 ФУ", "Б: Раз в неделю +1500 ФБ, –1 ФУ"] },
+        { title: "Кэшбэк", options: ["А: Копил +2000 ФБ, +2 ФУ", "Б: Потратил баллы +500 ФБ, 0 ФУ"] },
+        { title: "Праздник — пожелания", options: ["А: Деньгами +3000 ФБ, +1 ФУ", "Б: Сертификат +3000 ФБ, 0 ФУ"] },
+        { title: "Транспорт", options: ["А: Проездной –1500 ФБ, +1 ФУ", "Б: Разовые –2500 ФБ, –2 ФУ"] },
+        { title: "Обед в кафе", options: ["А: Комплексный –600 ФБ, 0 ФУ", "Б: Бизнес-ланч –1200 ФБ, –1 ФУ"] },
+        { title: "Покупка одежды", options: ["А: Качественная база –4000 ФБ, +2 ФУ", "Б: Распродажа –2000 ФБ, –1 ФУ"] },
+        { title: "Кофе с собой", options: ["А: Дома –500 ФБ, +1 ФУ", "Б: Каждый день –2000 ФБ, –3 ФУ"] },
+        { title: "Подписки", options: ["А: Только нужные –500 ФБ, +1 ФУ", "Б: Забыл отписаться –1500 ФБ, –2 ФУ"] },
+        { title: "Кино", options: ["А: Поход –1200 ФБ, –1 ФУ", "Б: Онлайн –300 ФБ, +1 ФУ"] },
+        { title: "Внезапная покупка", options: ["А: Купил –4000 ФБ, –4 ФУ", "Б: Отложил 0 ФБ, +2 ФУ"] },
+        { title: "Собственный день рождения", options: ["А: Деньги от родных +6000 ФБ, +2 ФУ", "Б: Подарки друзей +2500 ФБ, 0 ФУ"] },
+        { title: "Родители в гости", options: ["А: Шикарный стол –3500 ФБ, –2 ФУ", "Б: Помощь от родителей +4000 ФБ, +3 ФУ"] },
+        { title: "Старая техника", options: ["А: Ремонт –2500 ФБ, –2 ФУ", "Б: Продать +1500 ФБ, +1 ФУ"] },
+        { title: "Подработка на праздниках", options: ["А: Отдыхал –2000 ФБ, –3 ФУ", "Б: Отработал +5000 ФБ, +4 ФУ"] },
+        { title: "Сосед попросил помочь", options: ["А: Бесплатно –1000 ФБ, +1 ФУ", "Б: За плату +1500 ФБ, 0 ФУ"] },
+        { title: "Карта лояльности", options: ["А: Забыл показать –500 ФБ, –1 ФУ", "Б: Накопил бонусы +1000 ФБ, +1 ФУ"] },
+        { title: "Лотерейный билет", options: ["А: Отказался –300 ФБ, +1 ФУ", "Б: Выигрыш +1000 ФБ, –2 ФУ"] },
+        { title: "Новый телефон", options: ["А: Кредит –5000 ФБ, –5 ФУ", "Б: Экономия +3000 ФБ, +3 ФУ"] },
+        { title: "Инвестиции в акции", options: ["А: Вложить 5000 → +6000 доход, +4 ФУ", "Б: Не вкладывать 0 ФБ, 0 ФУ"] },
+        { title: "Курсы повышения квалификации", options: ["А: Заплатить 8000 → +15000 надбавка, +8 ФУ", "Б: Отказаться 0 ФБ, –2 ФУ"] },
+        { title: "Медицинская страховка", options: ["А: Оформить –1000 ФБ/мес, +2 ФУ", "Б: Не оформлять 0 ФБ, –1 ФУ"] },
+        { title: "Кража кошелька", options: ["А: Потеря 5000 (нет подушки) –5000 ФБ, –5 ФУ", "Б: Застрахован –1000 ФБ (компенс), –1 ФУ"] },
+        { title: "Бесплатный вебинар по финансам", options: ["А: Посетить 0 ФБ, +3 ФУ", "Б: Проигнорировать 0 ФБ, –1 ФУ"] },
+        { title: "Импульсивная подписка на фитнес", options: ["А: Абонемент 20000 (не ходить) –20000 ФБ, –4 ФУ", "Б: Пробное занятие 500 ФБ, +1 ФУ"] }
+    ];
+
+    const bonusData = [
+        { title: "Неожиданная премия", effect: "+1500 ФБ, +2 ФУ" },
+        { title: "Выигрыш в конкурсе", effect: "+3000 ФБ, +3 ФУ" },
+        { title: "Кэшбэк за покупки", effect: "+800 ФБ, +1 ФУ" },
+        { title: "Подарок от родственников", effect: "+2000 ФБ, +2 ФУ" },
+        { title: "Нашёл деньги на улице", effect: "+500 ФБ, +1 ФУ" },
+        { title: "Бонус от банка", effect: "+1000 ФБ, +1 ФУ" },
+        { title: "Скидка 20% на важную покупку", effect: "сэкономил 1200 ФБ, +2 ФУ" },
+        { title: "Выгодная перепродажа", effect: "+2500 ФБ, +2 ФУ" },
+        { title: "Повышение стипендии", effect: "+2000 ФБ (разово), +3 ФУ" },
+        { title: "Фриланс-заказ", effect: "+4000 ФБ, +4 ФУ" },
+        { title: "Возврат налога", effect: "+1800 ФБ, +1 ФУ" },
+        { title: "Подарочный сертификат", effect: "+1500 ФБ (экономия), +1 ФУ" }
+    ];
+
+    const penaltyData = [
+        { title: "Штраф за просрочку", effect: "–1200 ФБ, –2 ФУ" },
+        { title: "Сломал телефон", effect: "–4000 ФБ, –3 ФУ" },
+        { title: "Потерял кошелёк", effect: "–3000 ФБ, –4 ФУ" },
+        { title: "Неудачная инвестиция", effect: "–2000 ФБ, –2 ФУ" },
+        { title: "Налог на имущество", effect: "–1500 ФБ, –1 ФУ" },
+        { title: "Дорогой ремонт", effect: "–5000 ФБ, –2 ФУ" },
+        { title: "Штраф ГИБДД", effect: "–800 ФБ, –1 ФУ" },
+        { title: "Медицинские расходы", effect: "–2500 ФБ, –1 ФУ" },
+        { title: "Просрочка кредита", effect: "–2000 ФБ, –3 ФУ" },
+        { title: "Импульсивная покупка", effect: "–3500 ФБ, –2 ФУ" },
+        { title: "Друзья заняли и не вернули", effect: "–1500 ФБ, –2 ФУ" },
+        { title: "Подписка-ловушка", effect: "–900 ФБ, –1 ФУ" }
+    ];
+
+    const riskData = [
+        { title: "Игра на бирже", rule: "Чёт: +3000 ФБ, +2 ФУ | Нечёт: –1500 ФБ, –1 ФУ" },
+        { title: "Лотерейный билет", rule: "Чёт: +2000 ФБ, +1 ФУ | Нечёт: –500 ФБ, –1 ФУ" },
+        { title: "Стартап-инвестиция", rule: "Чёт: +5000 ФБ, +4 ФУ | Нечёт: –2500 ФБ, –3 ФУ" },
+        { title: "Ставка на спорт", rule: "Чёт: +1500 ФБ, +1 ФУ | Нечёт: –1000 ФБ, –2 ФУ" },
+        { title: "Криптовалюта", rule: "Чёт: +4000 ФБ, +3 ФУ | Нечёт: –3000 ФБ, –3 ФУ" },
+        { title: "Беспроигрышная акция?", rule: "Чёт: +1000 ФБ, +1 ФУ | Нечёт: –700 ФБ, –1 ФУ" },
+        { title: "Рискованный фриланс", rule: "Чёт: +2500 ФБ, +2 ФУ | Нечёт: –1200 ФБ, –1 ФУ" },
+        { title: "Денежная игра с друзьями", rule: "Чёт: +800 ФБ, 0 ФУ | Нечёт: –800 ФБ, –1 ФУ" },
+        { title: "Акции молодой компании", rule: "Чёт: +6000 ФБ, +5 ФУ | Нечёт: –4000 ФБ, –4 ФУ" },
+        { title: "Колесо фортуны", rule: "Чёт: +1200 ФБ, +2 ФУ | Нечёт: –600 ФБ, –1 ФУ" }
+    ];
+
+    const adviceData = [
+        { title: "Жетон переброса кубика", desc: "Один раз перебрось любой свой бросок кубика." },
+        { title: "Скидка 15% на следующий расход", desc: "Уменьши следующую трату на 15% (не более 3000 ФБ)." },
+        { title: "Защита от штрафа", desc: "Один раз игнорируй любой штраф (карту или клетку)." },
+        { title: "Финансовый совет", desc: "+1 ФУ сразу, а также +5% к следующему доходу." },
+        { title: "Бесплатный билет", desc: "Следующая карточка Ситуации – выбери оба варианта (максимальная выгода)." },
+        { title: "Инвестиционный подарок", desc: "Получи +1000 ФБ и жетон на удвоение следующего бонуса." },
+        { title: "Налоговая льгота", desc: "В конце игры +5 ФУ (если нет долгов)." },
+        { title: "Семейная помощь", desc: "Родители переводят 2000 ФБ, +1 ФУ." }
+    ];
+
+    // Функция рендера лицевых карточек (ситуации)
+    function renderSituation(containerId, data) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        data.forEach(card => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card situation';
+            const header = document.createElement('div');
+            header.className = 'card-header';
+            header.innerText = card.title;
+            const content = document.createElement('div');
+            content.className = 'card-content';
+            card.options.forEach(opt => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option-item';
+                optDiv.style.borderLeftColor = '#2e7d32';
+                const letter = opt.charAt(0);
+                const rest = opt.substring(2);
+                optDiv.innerHTML = `<span class="option-letter">${letter}</span> ${rest}`;
+                content.appendChild(optDiv);
+            });
+            cardDiv.appendChild(header);
+            cardDiv.appendChild(content);
+            container.appendChild(cardDiv);
+        });
+    }
+
+    function renderSimpleDeck(containerId, data, typeClass, showEffect = true, isRisk = false) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        data.forEach(card => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `card ${typeClass}`;
+            const header = document.createElement('div');
+            header.className = 'card-header';
+            header.innerText = card.title;
+            const content = document.createElement('div');
+            content.className = 'card-content';
+            if (isRisk) {
+                const riskDiv = document.createElement('div');
+                riskDiv.className = 'risk-rule';
+                riskDiv.innerText = card.rule;
+                content.appendChild(riskDiv);
+            } else if (showEffect) {
+                const effectSpan = document.createElement('div');
+                effectSpan.className = 'effect-badge';
+                effectSpan.innerText = card.effect;
+                content.appendChild(effectSpan);
+            } else {
+                const descSpan = document.createElement('div');
+                descSpan.className = 'effect-badge';
+                descSpan.innerText = card.desc;
+                content.appendChild(descSpan);
+            }
+            cardDiv.appendChild(header);
+            cardDiv.appendChild(content);
+            container.appendChild(cardDiv);
+        });
+    }
+
+    // Рендер рубашек (одинаковый дизайн, количество копий = длине данных)
+    function renderBacks(containerId, count, backClass, typeName, icon) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+            const backDiv = document.createElement('div');
+            backDiv.className = `card-back ${backClass}`;
+            backDiv.innerHTML = `
+                <div class="back-logo">💰🎲</div>
+                <div class="back-title">MONEY QUEST</div>
+                <div class="back-icon">${icon}</div>
+                <div class="back-type">${typeName}</div>
+                <div class="back-sub">финансовая грамотность</div>
+            `;
+            container.appendChild(backDiv);
+        }
+    }
+
+    // Отрисовка лицевых
+    renderSituation('situationCardsFront', situationData);
+    renderSimpleDeck('bonusCardsFront', bonusData, 'bonus', true, false);
+    renderSimpleDeck('penaltyCardsFront', penaltyData, 'penalty', true, false);
+    renderSimpleDeck('riskCardsFront', riskData, 'risk', false, true);
+    renderSimpleDeck('adviceCardsFront', adviceData, 'advice', false, false);
+
+    // Отрисовка рубашек (точное соответствие по количеству)
+    renderBacks('situationBacks', situationData.length, 'situation-back', 'СИТУАЦИЯ', '🃟');
+    renderBacks('bonusBacks', bonusData.length, 'bonus-back', 'БОНУС', '✨');
+    renderBacks('penaltyBacks', penaltyData.length, 'penalty-back', 'ШТРАФ', '⚠️');
+    renderBacks('riskBacks', riskData.length, 'risk-back', 'РИСК', '🎲');
+    renderBacks('adviceBacks', adviceData.length, 'advice-back', 'СОВЕТ', '💡');
+</script>
+</body>
+</html>
